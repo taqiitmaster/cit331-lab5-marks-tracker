@@ -1,5 +1,8 @@
 // playground.js: practice functions and objects.
 // show() prints a result on the page and in the Console.
+console.log(percent(1, 2));   // a declaration can be called before it is written
+console.log(isPass(60));      // an arrow function stored in a const cannot
+
 const out = document.querySelector("#out");
  
 function show(label, value) {
@@ -63,3 +66,15 @@ const passUni = passMark(50);
 const passHonours = passMark(80);
 show("C4", passUni(65));
 show("C5", passHonours(65));
+
+// ---------- D. Callbacks and timers ----------
+function repeat(times, action) {
+  for (let i = 0; i < times; i++) {
+    action(i);
+  }
+}
+ 
+repeat(3, (i) => show("D" + (i + 1), "round " + i));
+ 
+setTimeout(() => show("D4", "this runs later"), 1000);
+show("D5", "this runs first");
