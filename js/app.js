@@ -3,6 +3,7 @@ const body = document.querySelector("#records-body");
 const emptyMessage = document.querySelector("#empty-message");
 const courseSelect = document.querySelector("#filter-course");
 const sortSelect = document.querySelector("#sort-by");
+let records = loadRecords() ?? [...sampleData];   // saved data, or a copy of the sample
  
 let records = [...sampleData];          // a copy, so sampleData never changes
 const view = { course: "all", sort: "newest" };
@@ -124,7 +125,8 @@ fields.forEach(field => {
  
 form.addEventListener("submit", (event) => {
   event.preventDefault();  const data = Object.fromEntries(new FormData(form));
- 
+   saveRecords(records);
+  form.reset();
   const errors = validateRecord(data);
   fields.forEach(field => showError(field, errors[field] ?? ""));
  
@@ -150,7 +152,46 @@ form.addEventListener("submit", (event) => {
 });
  
  
-// ===== TASK 6: storage and data tools go below this line =====
+// ---------- Remove, clear, export and import ----------
+body.addEventListener("click", (event) => {
+  const button = event.target.closest(".remove");
+  if (!button) return;
+  const id = Number(button.dataset.id);
+  records = records.filter(r => r.id !== id);
+  saveRecords(records);
+  render();
+});
  
+const jsonBox = document.querySelector("#json-box");
+const dataMessage = document.querySelector("#data-message");
+ 
+document.querySelector("#export-json").addEventListener("click", () => {
+  jsonBox.value = JSON.stringify(records, null, 2);
+  dataMessage.textContent = `Exported ${records.length} records.`;
+});
+ 
+document.querySelector("#import-json").addEventListener("click", () => {
+  const result = parseImport(jsonBox.value);
+  dataMessage.textContent = result.message;
+  if (!result.ok) return;
+  records = result.records;
+  saveRecords(records);
+    render();
+});
+ 
+document.querySelector("#reset-sample").addEventListener("click", () => {
+  records = [...sampleData];
+  saveRecords(records);
+  render();
+  dataMessage.textContent = "Sample data loaded.";
+});
+ 
+document.querySelector("#clear-all").addEventListener("click", () => {
+  if (!confirm("Delete all records?")) return;
+  records = [];
+  saveRecords(records);
+  render();
+  dataMessage.textContent = "All records deleted.";
+});
  
 render();
