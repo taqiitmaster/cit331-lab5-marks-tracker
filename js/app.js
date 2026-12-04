@@ -3,6 +3,7 @@ const body = document.querySelector("#records-body");
 const emptyMessage = document.querySelector("#empty-message");
 const courseSelect = document.querySelector("#filter-course");
 const sortSelect = document.querySelector("#sort-by");
+let records = loadRecords() ?? [...sampleData];   // saved data, or a copy of the sample
  
 let records = [...sampleData];          // a copy, so sampleData never changes
 const view = { course: "all", sort: "newest" };
@@ -100,11 +101,97 @@ sortSelect.addEventListener("change", () => {
   view.sort = sortSelect.value;
   render();
 });
+// ---------- The form ----------
+const form = document.querySelector("#record-form");
+const formMessage = document.querySelector("#form-message");
+const fields = ["course", "type", "obtained", "total", "date"];
  
-// ===== TASK 5: form code goes below this line =====
+function showError(field, message) {
+  const input = form.elements[field];
+  document.querySelector("#" + field + "-error").textContent = message;
+  input.setAttribute("aria-invalid", message ? "true" : "false");
+}
+ 
+function nextId() {
+  return records.reduce((max, r) => Math.max(max, r.id), 0) + 1;
+}
+ 
+// Check each field when the user leaves it
+fields.forEach(field => {
+  form.elements[field].addEventListener("blur", () => {
+    showError(field, rules[field](form.elements[field].value));
+  });
+});
+ 
+form.addEventListener("submit", (event) => {
+  event.preventDefault();  const data = Object.fromEntries(new FormData(form));
+   saveRecords(records);
+  form.reset();
+  const errors = validateRecord(data);
+  fields.forEach(field => showError(field, errors[field] ?? ""));
+ 
+  const firstBad = fields.find(field => errors[field]);
+  if (firstBad) {
+    formMessage.textContent = "";
+    form.elements[firstBad].focus();
+    return;
+  }
+ 
+  records.push({
+    id: nextId(),
+    course: data.course.trim().toUpperCase(),
+    type: data.type,
+    obtained: Number(data.obtained),
+    total: Number(data.total),
+    date: data.date,
+  });
+ 
+  form.reset();
+  formMessage.textContent = "Record added.";
+  render();
+});
  
  
-// ===== TASK 6: storage and data tools go below this line =====
+// ---------- Remove, clear, export and import ----------
+body.addEventListener("click", (event) => {
+  const button = event.target.closest(".remove");
+  if (!button) return;
+  const id = Number(button.dataset.id);
+  records = records.filter(r => r.id !== id);
+  saveRecords(records);
+  render();
+});
  
+const jsonBox = document.querySelector("#json-box");
+const dataMessage = document.querySelector("#data-message");
+ 
+document.querySelector("#export-json").addEventListener("click", () => {
+  jsonBox.value = JSON.stringify(records, null, 2);
+  dataMessage.textContent = `Exported ${records.length} records.`;
+});
+ 
+document.querySelector("#import-json").addEventListener("click", () => {
+  const result = parseImport(jsonBox.value);
+  dataMessage.textContent = result.message;
+  if (!result.ok) return;
+  records = result.records;
+  saveRecords(records);
+    render();
+});
+ 
+document.querySelector("#reset-sample").addEventListener("click", () => {
+  records = [...sampleData];
+  saveRecords(records);
+  render();
+  dataMessage.textContent = "Sample data loaded.";
+});
+ 
+document.querySelector("#clear-all").addEventListener("click", () => {
+  if (!confirm("Delete all records?")) return;
+  records = [];
+  saveRecords(records);
+  render();
+  dataMessage.textContent = "All records deleted.";
+});
  
 render();
