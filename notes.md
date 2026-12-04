@@ -8,19 +8,17 @@
 | C4 | True | True |
 | C5 | False | False |
 | Order of D1 to D5 | ... | ... |
+## Bug log (Task 7)
 
-## Objects and JSON (Task 2)
- 
-1. G2 and G3 look similar. Why did only G3 change the original object?
-because g3 is not the same copy it is a reference to the original object, so when you change g3, it changes the original object as well. G2 is a copy of the original object, so changing it does not affect the original.
-
-2. Why is F2 undefined, and how would you fix it?
-becaue an arroe function does not have its own 'this' context, so it cannot access the 'this' of the object it is defined in. To fix it, you can use a regular function instead of an arrow function.
-3. When is ?? better than || ?
-?? is better than || when you want to check for null or undefined values specifically, rather than falsy values in general. The || operator will return the right-hand side if the left-hand side is any falsy value (like 0, "", false, null, undefined), while ?? will only return the right-hand side if the left-hand side is null or undefined.
-
-4. Which error name did JSON.parse produce for single-quoted text?
-the error name produced by JSON.parse for single-quoted text is "SyntaxError: Unexpected token ' in JSON at position 0". This is because JSON requires double quotes for strings, and single quotes are not valid in JSON syntax.
-
-5. localStorage can only keep text. How do JSON.stringify and JSON.parse solve this?
-localStorage can only store strings, so if you want to store objects or arrays, you need to convert them to a string format. JSON.stringify converts a JavaScript object or array into a JSON string, which can then be stored in localStorage. When you retrieve the data from localStorage, you can use JSON.parse to convert the JSON string back into a JavaScript object or array. This allows you to effectively store and retrieve complex data structures in localStorage.
+| # | Symptom (what I saw) | Cause | Fix |
+|---|----------------------|-------|-----|
+| 1 | double(4) gave undefined | Arrow function had braces but no return | Removed braces so it returns n * 2 |
+| 2 | Got [1,10,100,9] | sort() compares as text by default | Added (a, b) => a - b |
+| 3 | isPass(50) gave false | Used > instead of >= | Changed to >= |
+| 4 | total gave null (NaN) | Loop used <= and read numbers[3] = undefined | Changed to i < numbers.length |
+| 5 | Error: reduce of empty array | No starting value, empty array not handled | Added 0 start value and empty check |
+| 6 | Both items stayed / ids changed | Used = (assign) instead of comparing | Changed to item.id !== id |
+| 7 | Got undefined | forEach returns nothing | Replaced forEach with map |
+| 8 | Original changed too: [9,9] | copy = record shares the same object | Used { ...record } to make a real copy |
+| 9 | Error: Unexpected token | JSON.parse throws on bad text | Wrapped in try...catch, return [] |
+| 10 | "CIT3315" gave true | Regex had no ^ and $ anchors | Changed to /^[A-Z]{3}\d{3}$/ |
